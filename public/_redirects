@@ -1,4 +1,5 @@
-# Netlify / Cloudflare Pages: serve the SPA for client-side routes.
-# `/panel?id=…` is a real path, not a hash, so a popped-out panel 404s on a
-# static host without this.
-/*  /index.html  200
+# A popped-out panel loads the app at /panel?id=…, a real path, so a static
+# host needs to serve the app there. Only that path: a catch-all /* rule is
+# rejected by Cloudflare Workers as a redirect loop, and any other unknown
+# path is already answered by wrangler.jsonc's single-page-application mode.
+/panel  /index.html  200
