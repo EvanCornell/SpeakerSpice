@@ -233,7 +233,7 @@ function hasExitLoss(project) {
 function hasCurves(project, bandwidth) {
   const signal = normalizeSignal({ type: 'sine', hz: 50 })
   const { map } = compileProject(project, modelFor(project, bandwidth || 1000), { tran: { signal, levelDb: 0, fs: 1000, tstop: 0.01, nonlinear: true } })
-  return map.drivers.some((d) => d.nonlinear)
+  return map.drivers.some((d) => d.nonlinear) || map.passives.some((d) => d.nonlinear)
 }
 
 export const CEA2010_LIMITS = { 2: -10, 3: -15, 4: -20, 5: -20, 6: -30, 7: -30, 8: -40, 9: -40, 10: -40 }

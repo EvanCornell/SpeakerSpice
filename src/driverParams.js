@@ -5,7 +5,7 @@ const K = RHO * C_AIR * C_AIR
 
 export const COUPLED = ['Fs', 'Qts', 'Qes', 'Qms', 'Vas', 'Re', 'Bl', 'Mms', 'Cms', 'Sd', 'Rms']
 
-export const TS_FIELDS = [...COUPLED, 'Le', 'LeExp', 'Xmax', 'Znom']
+export const TS_FIELDS = [...COUPLED, 'Le', 'LeExp', 'L2', 'R2', 'Xmax', 'Znom']
 
 export const BASIS_SIZE = 6
 

@@ -143,7 +143,13 @@ export function equivalentCircuit(proj) {
           const x1 = c.net(Symbol('e'))
           const x2 = c.net(Symbol('e'))
           part(c, 'r_v', `${ct}Re`, val(d.Re / k, 'Ω'), ep, x1)
-          part(c, 'l_v', d.LeExp < 0.999 ? `${ct}Le (jω)^${Number(d.LeExp.toPrecision(3))}` : `${ct}Le`, val((d.Le / (k * k)) * 1e3, 'mH'), x1, x2)
+          let x3 = x2
+          if (d.L2 > 0 && d.R2 > 0) x3 = c.net(Symbol('e'))
+          part(c, 'l_v', d.LeExp < 0.999 ? `${ct}Le (jω)^${Number(d.LeExp.toPrecision(3))}` : `${ct}Le`, val((d.Le / (k * k)) * 1e3, 'mH'), x1, x3)
+          if (x3 !== x2) {
+            part(c, 'l_v', `${ct}L2`, val((d.L2 / (k * k)) * 1e3, 'mH'), x3, x2)
+            part(c, 'r_v', `${ct}R2`, val(d.R2 / (k * k), 'Ω'), x3, x2)
+          }
           const force = c.net(Symbol('m'))
           c.add(`${ct}Bl ${val(d.Bl / k, 'T·m')}`, 'box', [['i+', x2], ['i-', em]], [['F+', force], ['F-', mech]])
           mech = force

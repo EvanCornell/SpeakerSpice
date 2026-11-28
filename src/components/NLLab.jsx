@@ -3,8 +3,8 @@ import { minorTicks } from './PlotChart'
 import { useStore } from '../store'
 import { readRecord } from '../records'
 import {
-  NL_PARAMS, defaultNL, evalCurve, parseCurveCSV, normalizeTable, curveHasContent,
-  curvesFromRatings, curvesFromGeometry, emptyCurve, BL_AT_XMAX, XVAR_DB, FRINGE_LEVEL, DEFAULT_FRINGE_SHARE,
+  NL_PARAMS, PR_NL_PARAMS, kmsOnly, defaultNL, evalCurve, parseCurveCSV, normalizeTable, curveHasContent,
+  curvesFromRatings, curvesFromGeometry, BL_AT_XMAX, XVAR_DB, FRINGE_LEVEL, DEFAULT_FRINGE_SHARE,
 } from '../engine/nonlinear'
 import { readDrivers } from '../workspace'
 import { BUILTIN_DRIVERS } from '../data/drivers'
@@ -14,15 +14,13 @@ import { toCss } from '../uiScale'
 
 const PARAM_INFO = {
   Bl: { hint: 'Motor force factor vs excursion. Typically droops toward ±Xmax; Xmax by the Klippel criterion is where Bl falls to 0.70.' },
-  Cms: { hint: 'Suspension compliance vs excursion. Progressive suspensions get LESS compliant (curve drops) at high excursion, raising Fs and reducing output.' },
-  Kms: { hint: 'Suspension stiffness vs excursion — the reciprocal view of Cms, as published in Klippel reports. Stiffness RISES at high excursion. If this curve has any content it takes precedence over Cms(x).' },
+  Kms: { hint: 'Suspension stiffness vs excursion, as published in Klippel reports. A progressive suspension stiffens (the curve rises) at high excursion, raising the resonance and limiting travel.' },
   Le: { hint: 'Voice-coil inductance vs excursion. Typically rises as the coil moves inward over the pole, falls moving outward (asymmetric — turn Symmetric off).' },
 }
 
 function refValue(param, p) {
   switch (param) {
     case 'Bl': return { v: p.Bl || 1, unit: 'T·m' }
-    case 'Cms': return { v: p.Cms || 1, unit: 'mm/N' }
     case 'Kms': return { v: p.Cms ? 1 / p.Cms : 1, unit: 'N/mm' }
     case 'Le': return { v: p.Le || 1, unit: 'mH' }
     default: return { v: 1, unit: '' }
@@ -456,12 +454,12 @@ function RatingsButton({ driver, nl }) {
   const i = out?.info
   const apply = () => {
     if (!out) return
-    const has = curveHasContent(nl.Bl) || curveHasContent(nl.Kms) || curveHasContent(nl.Cms)
-    if (has && !confirm('Replace this driver\'s Bl(x) and Kms(x) curves (and clear any Cms(x))?')) return
+    const has = curveHasContent(nl.Bl) || curveHasContent(nl.Kms)
+    if (has && !confirm('Replace this driver\'s Bl(x) and Kms(x) curves?')) return
     const ratings = method === 'geometry' ? { method, coil, gap, fringe, split: splitOn ? split : null, xvar } : { method, xmax, xvar }
     updateParams(driver.id, {
       ...(method === 'xmax' ? { Xmax: xmax } : {}),
-      nl: { ...nl, Bl: out.Bl, Kms: out.Kms, Cms: emptyCurve(), ratings },
+      nl: { ...nl, Bl: out.Bl, Kms: out.Kms, ratings },
     })
     setOpen(false)
   }
@@ -557,13 +555,18 @@ function RatingsButton({ driver, nl }) {
 
 const OVERLAY_COLORS = ['var(--text-2)', 'var(--c2)', 'var(--c3)', 'var(--c5)']
 
+export const paramsFor = (node) => (node?.type === 'pr' ? PR_NL_PARAMS : NL_PARAMS)
+
 function useNlDriver() {
   const nodes = useStore((s) => s.nodes)
   const chosen = useStore((s) => s.nlDriver)
-  const param = useStore((s) => s.nlParam)
-  const drivers = nodes.filter((n) => n.type === 'driver')
+  const wanted = useStore((s) => s.nlParam)
+  const drivers = nodes.filter((n) => n.type === 'driver' || n.type === 'pr')
   const driver = drivers.find((d) => d.id === chosen) || drivers[0]
-  return { drivers, driver, nl: driver ? { ...defaultNL(), ...(driver.data.params.nl || {}) } : null, param }
+  const params = paramsFor(driver)
+  const param = params.includes(wanted) ? wanted : params[0]
+  const p = driver?.data.params
+  return { drivers, driver, nl: driver ? { ...defaultNL(), ...(kmsOnly(p.nl, p.Xmax) || {}) } : null, param, params }
 }
 
 export function curveSummary(curve) {
@@ -578,16 +581,15 @@ export function curveSummary(curve) {
 }
 
 export function NLRail() {
-  const { drivers, driver, nl, param } = useNlDriver()
+  const { drivers, driver, nl, param, params } = useNlDriver()
   const nodes = useStore((s) => s.nodes)
   const setNl = useStore((s) => s.setNl)
-  if (!driver) return <div className="td-hint">Add a Driver node to the circuit first.</div>
-  const both = curveHasContent(nl.Cms) && curveHasContent(nl.Kms)
+  if (!driver) return <div className="td-hint">Add a Driver or Passive Radiator node to the circuit first.</div>
   return (
     <>
       <div className="td-section">
         <div className="nl-rail-row">
-          <h4>Driver</h4>
+          <h4>{driver.type === 'pr' ? 'Passive radiator' : 'Driver'}</h4>
           <select value={driver.id} onChange={(e) => setNl({ nlDriver: e.target.value, nlOverlays: [] })}>
             {drivers.map((d) => <option key={d.id} value={d.id}>{displayName(nodes, d.id)}</option>)}
           </select>
@@ -595,13 +597,13 @@ export function NLRail() {
       </div>
       <div className="td-section">
         <h4>Curves</h4>
-        {NL_PARAMS.map((k) => (
+        {params.map((k) => (
           <button key={k} className={`nl-curve${param === k ? ' on' : ''}`} onClick={() => setNl({ nlParam: k })}>
             <span>{k}(x)</span>
             <span className={curveHasContent(nl[k]) ? '' : 'dim'}>{curveSummary(nl[k])}</span>
           </button>
         ))}
-        {curveHasContent(nl.Kms) && <div className="td-hint">Kms(x) has content, so it takes precedence over Cms(x).{both ? ' Reset one of them.' : ''}</div>}
+        {driver.type === 'pr' && <div className="td-hint">A passive radiator has no motor, so its suspension is its only curve.</div>}
       </div>
     </>
   )
@@ -618,20 +620,21 @@ function AddOverlay({ driver }) {
   const add = (id, label, nl, xmax) => {
     setOpen(false)
     if (overlays.some((o) => o.id === id)) return
-    setNl({ nlOverlays: [...overlays, { id, label, nl: { ...defaultNL(), ...(nl || {}) }, xmax: xmax || p.Xmax || 10 }] })
+    const x = xmax || p.Xmax || 10
+    setNl({ nlOverlays: [...overlays, { id, label, nl: { ...defaultNL(), ...(kmsOnly(nl, x) || {}) }, xmax: x }] })
   }
   const fromRecord = async (i) => {
     try {
       const content = await readRecord(records, i)
-      const d = (content.nodes || []).find((n) => n.id === driver.id) || (content.nodes || []).find((n) => n.type === 'driver')
+      const d = (content.nodes || []).find((n) => n.id === driver.id) || (content.nodes || []).find((n) => n.type === driver.type)
       add(`rec:${i}`, `Record ${i + 1}`, d?.params?.nl || null, d?.params?.Xmax)
     } catch (err) { alert(err.message) }
   }
   const others = Object.entries(workspace.files)
     .filter(([path, f]) => f.kind === 'project' && path !== activeFile)
-    .flatMap(([path, f]) => (f.data?.nodes || []).filter((n) => n.type === 'driver' && n.params?.nl)
+    .flatMap(([path, f]) => (f.data?.nodes || []).filter((n) => n.type === driver.type && n.params?.nl)
       .map((n) => ({ id: `proj:${path}:${n.id}`, label: `${f.data?.name || path.split('/').pop().replace(/\.speakerspice$/, '')} · ${displayNames(f.data.nodes)[n.id]}`, nl: n.params.nl, xmax: n.params.Xmax })))
-  const fit = fitFor(p, readDrivers(workspace))
+  const fit = driver.type === 'driver' ? fitFor(p, readDrivers(workspace)) : null
   return (
     <span style={{ position: 'relative' }}>
       <button className="nl-chip add" onClick={() => setOpen(!open)}>+ Add overlay</button>
@@ -675,8 +678,8 @@ export default function NLLab() {
   if (!driver) {
     return (
       <div style={{ padding: 30 }}>
-        <h3>Driver nonlinearity</h3>
-        <p style={{ color: 'var(--text-3)' }}>Add a Driver node to the circuit first.</p>
+        <h3>Nonlinearity</h3>
+        <p style={{ color: 'var(--text-3)' }}>Add a Driver or Passive Radiator node to the circuit first.</p>
         <button onClick={closeTimeDomain}>← Back to editor</button>
       </div>
     )
@@ -728,7 +731,7 @@ export default function NLLab() {
         <span style={{ flex: 1 }} />
         <button onClick={() => fileRef.current?.click()}>Import CSV…</button>
         <PolyButton curve={curve} param={param} refv={refv} setCurve={setCurve} />
-        <RatingsButton key={driverKey(driver)} driver={driver} nl={nl} />
+        {driver.type === 'driver' && <RatingsButton key={driverKey(driver)} driver={driver} nl={nl} />}
         <input ref={fileRef} type="file" accept=".csv,.txt" style={{ display: 'none' }} onChange={importCSV} />
         {curve.table && <button className="danger" onClick={() => setCurve({ table: null })}>Clear table</button>}
         {curve.poly && <button className="danger" onClick={() => setCurve({ poly: null })}>Clear polynomial</button>}

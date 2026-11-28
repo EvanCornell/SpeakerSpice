@@ -26,6 +26,8 @@ const TIPS = {
   Sd: 'Effective radiating piston area.',
   Le: 'Voice-coil inductance at 1 kHz.',
   LeExp: 'Semi-inductance exponent: 1 = pure inductor, ~0.6–0.7 with shorting rings.',
+  L2: 'LR-2 semi-inductance, as in a Klippel report: L2 shunted by R2, in series after Le. 0 = off.',
+  R2: 'LR-2 semi-inductance: the resistance across L2 — the eddy-current loss. 0 = off.',
   Xmax: 'Linear excursion limit (one-way).',
   Znom: 'Nominal impedance of one voice coil — the rating the amplifier\'s watts are worked out against. The database\'s listed figure, else an estimate from Re and Qes; type one to override.',
   Rms: 'Mechanical resistance of the suspension.',
@@ -406,6 +408,8 @@ function DriverForm({ node }) {
         {ts('Qes', '', '0.01')}
         <NumField id={id} field="Le" value={p.Le} unit="mH" step="0.1" min="0" />
         <NumField id={id} field="LeExp" value={p.LeExp} label="Le exp." step="0.05" min="0.3" />
+        <NumField id={id} field="L2" value={p.L2} unit="mH" step="0.1" min="0" />
+        <NumField id={id} field="R2" value={p.R2} unit="Ω" step="0.1" min="0" />
       </div>
       <div className="psec-caption">Mechanical</div>
       <div className="param-grid">
@@ -716,6 +720,7 @@ function PRForm({ node }) {
         </div>
         <NumField id={id} field="Rms" value={p.Rms} unit="kg/s" step="0.1" min="0" />
         <NumField id={id} field="Sd" value={p.Sd} unit="cm²" above="0" />
+        <NumField id={id} field="Xmax" value={p.Xmax} unit="mm" step="0.5" above="0" />
         <NumField id={id} field="addedMass" value={p.addedMass} label="Added mass" unit="g" min="0" />
         <NumField id={id} field="count" value={p.count} label="Units" step="1" min="1" />
       </div>

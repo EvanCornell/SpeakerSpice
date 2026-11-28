@@ -284,7 +284,7 @@ export default function TimeDomainWindow() {
           <button className={onRuns ? 'active' : ''} onClick={() => setTab('runs')}>Runs</button>
           <button className={tab === 'linear' ? 'active' : ''} onClick={() => setTab('linear')}
             title="Impulse, step, tone burst and decay of the linear model, following the project as it is edited">Linear response</button>
-          <button className={tab === 'nonlinear' ? 'active' : ''} onClick={() => setTab('nonlinear')}>Driver nonlinearity</button>
+          <button className={tab === 'nonlinear' ? 'active' : ''} onClick={() => setTab('nonlinear')}>Nonlinearity</button>
         </div>
         <JobStatus />
         <span style={{ flex: 1 }} />
