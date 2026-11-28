@@ -6,6 +6,7 @@ import { formatCombo } from '../keymap'
 import { NODE_KINDS } from '../nodeKinds'
 import { isSystemPath, parentOf } from '../workspace'
 import { ItemList } from './MenuItem'
+import { toCss } from '../uiScale'
 
 const EDGE_PAD = 6
 
@@ -368,8 +369,8 @@ export default function ContextMenu() {
       ref={ref}
       className="ctx-menu menu-dropdown"
       style={{
-        left: pos ? pos.x : menu.x,
-        top: pos ? pos.y : menu.y,
+        left: toCss(pos ? pos.x : menu.x),
+        top: toCss(pos ? pos.y : menu.y),
         visibility: pos ? 'visible' : 'hidden',
       }}
       onClick={close}

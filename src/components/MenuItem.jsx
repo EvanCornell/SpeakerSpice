@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
+import { toCss } from '../uiScale'
 
 const EDGE_PAD = 6
 
@@ -40,7 +41,7 @@ export function Item({ label, hint, onClick, disabled, checked, danger, submenu,
           ref={subRef}
           className={`menu-dropdown submenu ${(fit?.side ?? submenuSide) === 'left' ? 'to-left' : ''}`}
           style={{
-            transform: fit?.dy ? `translateY(${fit.dy}px)` : undefined,
+            transform: fit?.dy ? `translateY(${toCss(fit.dy)}px)` : undefined,
             visibility: fit ? 'visible' : 'hidden',
           }}
         >

@@ -10,6 +10,7 @@ import { readDrivers } from '../workspace'
 import { BUILTIN_DRIVERS } from '../data/drivers'
 import NumInput from './NumInput'
 import { displayName, displayNames } from '../nodeNames'
+import { toCss } from '../uiScale'
 
 const PARAM_INFO = {
   Bl: { hint: 'Motor force factor vs excursion. Typically droops toward ±Xmax; Xmax by the Klippel criterion is where Bl falls to 0.70.' },
@@ -99,7 +100,7 @@ function CurveEditor({ driverId, param, nl, xmax, width, height, refv, overlays 
       const rect = el.getBoundingClientRect()
       const cur = viewRef.current
       const factor = Math.pow(1.18, e.deltaY / 100)
-      const px = e.clientX - rect.left, py = e.clientY - rect.top
+      const px = toCss(e.clientX - rect.left), py = toCss(e.clientY - rect.top)
       const cx = cur.x0 + ((px - PAD) / (el.clientWidth - 2 * PAD)) * (cur.x1 - cur.x0)
       const cy = cur.y0 + ((el.clientHeight - PAD - py) / (el.clientHeight - 2 * PAD)) * (cur.y1 - cur.y0)
       const nv = {
@@ -124,8 +125,8 @@ function CurveEditor({ driverId, param, nl, xmax, width, height, refv, overlays 
       const move = (ev) => {
         const s = panStart.current
         if (!s) return
-        const dx = ((ev.clientX - s.px) / (W - 2 * PAD)) * (s.view.x1 - s.view.x0)
-        const dy = ((ev.clientY - s.py) / (H - 2 * PAD)) * (s.view.y1 - s.view.y0)
+        const dx = (toCss(ev.clientX - s.px) / (W - 2 * PAD)) * (s.view.x1 - s.view.x0)
+        const dy = (toCss(ev.clientY - s.py) / (H - 2 * PAD)) * (s.view.y1 - s.view.y0)
         setView({ x0: s.view.x0 - dx, x1: s.view.x1 - dx, y0: s.view.y0 + dy, y1: s.view.y1 + dy })
       }
       const up = () => { panStart.current = null; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
@@ -137,7 +138,7 @@ function CurveEditor({ driverId, param, nl, xmax, width, height, refv, overlays 
   const onSvgClick = (e) => {
     if (e.target.dataset.pt !== undefined || e.shiftKey || panStart.current) return
     const rect = svgRef.current.getBoundingClientRect()
-    const [x, r] = fromPx(e.clientX - rect.left, e.clientY - rect.top)
+    const [x, r] = fromPx(toCss(e.clientX - rect.left), toCss(e.clientY - rect.top))
     if (x < v.x0 || x > v.x1 || r < v.y0 || r > v.y1) return
     const g = r - evalCurve(curve, x, xmax)
     const points = [...(curve.points || []), { x: Math.round(x * 10) / 10, g: Math.round(g * 100) / 100, w: Math.round(xmax / 3) }]
@@ -147,7 +148,7 @@ function CurveEditor({ driverId, param, nl, xmax, width, height, refv, overlays 
 
   const onSvgMove = (e) => {
     const rect = svgRef.current.getBoundingClientRect()
-    const [x] = fromPx(e.clientX - rect.left, e.clientY - rect.top)
+    const [x] = fromPx(toCss(e.clientX - rect.left), toCss(e.clientY - rect.top))
     setHover(x >= v.x0 && x <= v.x1 ? x : null)
   }
 
@@ -157,7 +158,7 @@ function CurveEditor({ driverId, param, nl, xmax, width, height, refv, overlays 
     setSelected(idx)
     const rect = svgRef.current.getBoundingClientRect()
     const move = (ev) => {
-      const [x, r] = fromPx(ev.clientX - rect.left, ev.clientY - rect.top)
+      const [x, r] = fromPx(toCss(ev.clientX - rect.left), toCss(ev.clientY - rect.top))
       const cur = curveRef.current
       const points = cur.points.map((p, k) => {
         if (k !== idx) return p

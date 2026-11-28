@@ -8,6 +8,7 @@ import { readSnapshots } from '../workspace'
 import NumInput from './NumInput'
 import { displayName } from '../nodeNames'
 import { minorTicks } from './PlotChart'
+import { toCss } from '../uiScale'
 
 const SERIES = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)']
 const GRID = 'var(--grid)'
@@ -36,14 +37,13 @@ function BaseChart({ chartId, data, lines, yLabel, yDomain, y2Label, y2Domain, r
     if (!el) return undefined
     const measure = () => {
       const r = el.getBoundingClientRect()
-      const top = r.top + PLOT_TOP
-      const h = r.height - PLOT_TOP - PLOT_BOTTOM
-      let bottom = top
+      const h = toCss(r.height) - PLOT_TOP - PLOT_BOTTOM
+      let bottom = PLOT_TOP
       for (const o of (el.parentElement || el).querySelectorAll('.plot-left, .plot-controls')) {
         const b = o.getBoundingClientRect()
-        if (b.height > 0) bottom = Math.max(bottom, b.bottom)
+        if (b.height > 0) bottom = Math.max(bottom, toCss(b.bottom - r.top))
       }
-      const px = Math.max(0, bottom + 6 - top)
+      const px = Math.max(0, bottom + 6 - PLOT_TOP)
       setCover((c) => (Math.abs(c.px - px) < 1 && Math.abs(c.h - h) < 1 ? c : { px, h }))
     }
     measure()
@@ -91,8 +91,8 @@ function BaseChart({ chartId, data, lines, yLabel, yDomain, y2Label, y2Domain, r
       const rect = el.getBoundingClientRect()
       const left = 52, right = 30, top = 10, bottom = 48
       return [
-        Math.min(Math.max((clientX - rect.left - left) / (rect.width - left - right), 0), 1),
-        Math.min(Math.max(1 - (clientY - rect.top - top) / (rect.height - top - bottom), 0), 1),
+        Math.min(Math.max((toCss(clientX - rect.left) - left) / (toCss(rect.width) - left - right), 0), 1),
+        Math.min(Math.max(1 - (toCss(clientY - rect.top) - top) / (toCss(rect.height) - top - bottom), 0), 1),
       ]
     }
     const onWheel = (e) => {
@@ -124,18 +124,18 @@ function BaseChart({ chartId, data, lines, yLabel, yDomain, y2Label, y2Domain, r
       e.stopPropagation()
       const start = { px: e.clientX, py: e.clientY, dom: [...stateRef.current.xDomain], yb: [...stateRef.current.yBounds] }
       const rect = el.getBoundingClientRect()
-      const innerW = rect.width - 82
-      const innerH = rect.height - 58
+      const innerW = toCss(rect.width) - 82
+      const innerH = toCss(rect.height) - 58
       const move = (ev) => {
         const [x0, x1] = start.dom
         const { full } = stateRef.current
         const l0 = Math.log(x0), l1 = Math.log(x1)
         const f0 = Math.log(Math.max(full[0], 1)), f1 = Math.log(full[1])
-        let d = (-(ev.clientX - start.px) / innerW) * (l1 - l0)
+        let d = (-toCss(ev.clientX - start.px) / innerW) * (l1 - l0)
         d = Math.max(f0 - l0, Math.min(f1 - l1, d))
         useStore.getState().setXZoom(stateRef.current.chartId, [Math.exp(l0 + d), Math.exp(l1 + d)])
         const [y0, y1] = start.yb
-        const dy = ((ev.clientY - start.py) / innerH) * (y1 - y0)
+        const dy = (toCss(ev.clientY - start.py) / innerH) * (y1 - y0)
         setManualY(y0 + dy, y1 + dy)
       }
       const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }

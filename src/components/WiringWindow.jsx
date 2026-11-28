@@ -1,3 +1,4 @@
+import { toCss } from '../uiScale'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore, isLocked } from '../store'
 import { LockNote } from './Records'
@@ -164,7 +165,7 @@ export default function WiringWindow() {
       const next = {}
       for (const el of root.querySelectorAll('[data-term]')) {
         const b = el.getBoundingClientRect()
-        next[el.dataset.term] = { x: b.left + b.width / 2 - r.left, y: b.top + b.height / 2 - r.top }
+        next[el.dataset.term] = { x: toCss(b.left + b.width / 2 - r.left), y: toCss(b.top + b.height / 2 - r.top) }
       }
       setSpots((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
     }
@@ -195,9 +196,9 @@ export default function WiringWindow() {
       ? { kind: 'move', index: here.i, end: here.a === t ? 'a' : 'b', from: here.a === t ? here.b : here.a, at: t }
       : { kind: 'new', from: t, at: t }
     const r = body.current.getBoundingClientRect()
-    setDrag({ ...d, x: e.clientX - r.left, y: e.clientY - r.top })
+    setDrag({ ...d, x: toCss(e.clientX - r.left), y: toCss(e.clientY - r.top) })
     setPicked(null)
-    const onMove = (ev) => setDrag((g) => g && { ...g, x: ev.clientX - r.left, y: ev.clientY - r.top })
+    const onMove = (ev) => setDrag((g) => g && { ...g, x: toCss(ev.clientX - r.left), y: toCss(ev.clientY - r.top) })
     const onUp = (ev) => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
@@ -229,8 +230,8 @@ export default function WiringWindow() {
     const x0 = e.clientX; const y0 = e.clientY
     let first = true
     const onMove = (ev) => {
-      const x = Math.max(0, Math.min(box.width - 120, at.x + ev.clientX - x0))
-      const y = Math.max(0, Math.min(box.height - 60, at.y + ev.clientY - y0))
+      const x = Math.max(0, Math.min(toCss(box.width) - 120, at.x + toCss(ev.clientX - x0)))
+      const y = Math.max(0, Math.min(toCss(box.height) - 60, at.y + toCss(ev.clientY - y0)))
       st.placeWiringNode(id, { x: Math.round(x), y: Math.round(y) }, first)
       first = false
     }

@@ -8,6 +8,7 @@ import * as WR from './schema/wires'
 import { channelNames } from './nodeNames'
 import { getPool, relay, cancelLane } from './engine/poolHost'
 import { loadTheme, saveTheme, THEMES } from './theme'
+import { loadUiScale, saveUiScale, UI_SCALES } from './uiScale'
 import * as L from './layout'
 import * as D from './driverParams'
 import { PANEL_META, PANEL_IDS } from './panelMeta'
@@ -294,6 +295,7 @@ export const useStore = create((rawSet, get) => {
   recordNav: recordNavOf(null, false, false),
   recordError: null,
   theme: loadTheme(),
+  uiScale: loadUiScale(),
   tdOpen: false,
   wiringOpen: false,
   wiringSel: null,
@@ -1011,6 +1013,11 @@ export const useStore = create((rawSet, get) => {
     if (!THEMES.some(([k]) => k === theme)) return
     saveTheme(theme)
     set({ theme })
+  },
+  setUiScale: (scale) => {
+    if (!UI_SCALES.includes(scale)) return
+    saveUiScale(scale)
+    set({ uiScale: scale })
   },
   openTimeDomain: (tab) => {
     if (typeof Worker !== 'undefined') getPool().warm()

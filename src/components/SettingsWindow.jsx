@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { THEMES } from '../theme'
+import { UI_SCALES } from '../uiScale'
 import { useStore } from '../store'
 import NumInput from './NumInput'
 import { TOOLBAR_ITEMS, TOOLBAR_GROUPS, ALL_ITEM_IDS } from '../toolbarItems'
 import { COMMANDS, COMMAND_GROUPS, DEFAULT_BINDINGS, comboFromEvent, formatCombo } from '../keymap'
+import { toCss } from '../uiScale'
 
 const card = {
   background: 'var(--panel-2)', border: 'none',
@@ -27,6 +29,8 @@ function ApplicationSection() {
   const updateSettings = useStore((s) => s.updateSettings)
   const theme = useStore((s) => s.theme)
   const setTheme = useStore((s) => s.setTheme)
+  const uiScale = useStore((s) => s.uiScale)
+  const setUiScale = useStore((s) => s.setUiScale)
   const row = { display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, marginBottom: 8 }
   return (
     <>
@@ -38,6 +42,13 @@ function ApplicationSection() {
               onClick={() => setTheme(k)}>{label}</button>
           ))}
         </div>
+        <label style={{ ...row, marginTop: 12, marginBottom: 0 }}>
+          Interface size
+          <select value={uiScale} onChange={(e) => setUiScale(Number(e.target.value))}
+            style={{ ...inputStyle, width: 90, marginBottom: 0 }}>
+            {UI_SCALES.map((z) => <option key={z} value={z}>{Math.round(z * 100)}%</option>)}
+          </select>
+        </label>
       </div>
       <div style={card}>
         <h4 style={h}>Simulation</h4>
@@ -281,7 +292,7 @@ export default function SettingsWindow() {
     <div className="float-backdrop" onMouseDown={() => setShow(false)}>
       <div
         className="float-window"
-        style={{ transform: `translate(${drag.x}px, ${drag.y}px)` }}
+        style={{ transform: `translate(${toCss(drag.x)}px, ${toCss(drag.y)}px)` }}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="fw-title" onMouseDown={onTitleDown}>

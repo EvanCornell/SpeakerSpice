@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { PANELS, panelTitle } from './panels'
 import { StackContext } from './stackContext'
+import { toCss } from '../../uiScale'
 
 const UNDER_TABS = (id) => id === 'canvas' || PANELS[id]?.group === 'charts'
 
@@ -169,7 +170,7 @@ function Splitter({ parentId, index, dir, containerRef }) {
     const wTotal = wA + wB
 
     const onMove = (ev) => {
-      const d = (horiz ? ev.clientX : ev.clientY) - start
+      const d = toCss((horiz ? ev.clientX : ev.clientY) - start)
       const pxA = Math.max(MIN_PX, Math.min(total - MIN_PX, pxA0 + d))
       const ratio = pxA / total
       layoutOps.resize(parentId, index, wTotal * ratio, wTotal * (1 - ratio))

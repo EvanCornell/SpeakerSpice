@@ -8,6 +8,7 @@ import PlotChart from './PlotChart'
 import { SERIES } from './TimeDomainWindow'
 import NumInput from './NumInput'
 import { displayNames } from '../nodeNames'
+import { toCss } from '../uiScale'
 
 const DRAG_TYPE = 'application/x-speakerspice-runs'
 
@@ -184,7 +185,7 @@ function RunMenu({ at, onClose }) {
   return (
     <>
       <div className="menu-veil" onClick={onClose} onContextMenu={(e) => { e.preventDefault(); onClose() }} />
-      <div className="lib-menu" style={{ left: at.x, top: at.y }}>
+      <div className="lib-menu" style={{ left: toCss(at.x), top: toCss(at.y) }}>
         <button onClick={() => act(() => st().viewRuns([run.id]))}>Open</button>
         <button onClick={() => act(() => st().viewRuns([run.id], true))}>Overlay on the open runs</button>
         <button onClick={() => act(() => st().restoreRunAsRecord(run))}

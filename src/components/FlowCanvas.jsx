@@ -6,6 +6,7 @@ import { useStackId } from './dock/stackContext'
 import { distance, marqueeRect, nodesInMarquee, MARQUEE_THRESHOLD } from '../selection'
 import { NODE_DRAG_TYPE } from '../nodeKinds'
 import NodePalette from './NodePalette'
+import { toCss } from '../uiScale'
 
 const MINIMAP_COLORS = { driver: 'var(--s1)', chamber: 'var(--s2)', waveguide: 'var(--s3)', pr: 'var(--s4)', radiation: 'var(--s5)' }
 
@@ -186,7 +187,7 @@ function CanvasInner() {
       {marquee && (
         <div
           className="rf-marquee"
-          style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h }}
+          style={{ left: toCss(marquee.x), top: toCss(marquee.y), width: toCss(marquee.w), height: toCss(marquee.h) }}
         />
       )}
     </div>

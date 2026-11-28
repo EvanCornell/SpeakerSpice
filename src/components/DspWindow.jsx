@@ -1,3 +1,4 @@
+import { toCss } from '../uiScale'
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore, isLocked } from '../store'
 import NumInput from './NumInput'
@@ -116,8 +117,8 @@ function TransferChart({ channels, index, dsp, change, band, setBand, overlay, l
     setHeld(range)
     let first = true
     const move = (ev) => {
-      const hz = roundHz(clamp(fAt(ev.clientX - rect.left), F0, F1))
-      const db = Math.round(clamp(dbAt(ev.clientY - rect.top), Math.max(-GAIN_MAX, range[0]), Math.min(GAIN_MAX, range[1])) * 10) / 10
+      const hz = roundHz(clamp(fAt(toCss(ev.clientX - rect.left)), F0, F1))
+      const db = Math.round(clamp(dbAt(toCss(ev.clientY - rect.top)), Math.max(-GAIN_MAX, range[0]), Math.min(GAIN_MAX, range[1])) * 10) / 10
       const next = clone(dsp)
       apply(next, hz, db)
       change(next, first)
@@ -145,7 +146,7 @@ function TransferChart({ channels, index, dsp, change, band, setBand, overlay, l
     const rect = box.current.getBoundingClientRect()
     const next = clone(dsp)
     const id = freshBandId(next.peq)
-    next.peq.push({ id, on: true, type: 'peak', hz: roundHz(clamp(fAt(e.clientX - rect.left), F0, F1)), db: Math.round(clamp(dbAt(e.clientY - rect.top), -GAIN_MAX, GAIN_MAX) * 10) / 10, q: 2 })
+    next.peq.push({ id, on: true, type: 'peak', hz: roundHz(clamp(fAt(toCss(e.clientX - rect.left)), F0, F1)), db: Math.round(clamp(dbAt(toCss(e.clientY - rect.top)), -GAIN_MAX, GAIN_MAX) * 10) / 10, q: 2 })
     change(next, true)
     setBand(id)
   }
@@ -161,7 +162,7 @@ function TransferChart({ channels, index, dsp, change, band, setBand, overlay, l
   return (
     <div className="dsp-plot" ref={box}
       onDoubleClick={add}
-      onPointerMove={(e) => { const r = box.current.getBoundingClientRect(); const x = e.clientX - r.left; const y = e.clientY - r.top; setHover(x > pad.l && x < pad.l + pw && y > pad.t && y < pad.t + ph ? { f: fAt(x), db: dbAt(y) } : null) }}
+      onPointerMove={(e) => { const r = box.current.getBoundingClientRect(); const x = toCss(e.clientX - r.left); const y = toCss(e.clientY - r.top); setHover(x > pad.l && x < pad.l + pw && y > pad.t && y < pad.t + ph ? { f: fAt(x), db: dbAt(y) } : null) }}
       onPointerLeave={() => setHover(null)}>
       {w > 0 && (
         <svg width={w} height={h} className="dsp-svg">
