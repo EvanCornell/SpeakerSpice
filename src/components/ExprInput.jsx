@@ -14,11 +14,12 @@ export function readTyped(text, values) {
   return { ok: true, value: t }
 }
 
-export default function ExprInput({ value, onCommit, step, min, above, placeholder, disabled, title }) {
+export default function ExprInput({ value, onCommit, step, min, max, above, placeholder, disabled, title }) {
   const { values } = useParamValues()
   const read = (t) => {
     const r = readTyped(t, values)
     if (r.ok && typeof r.value === 'number' && min != null && r.value < Number(min)) return { ok: false, error: `Must be at least ${min}` }
+    if (r.ok && typeof r.value === 'number' && max != null && r.value > Number(max)) return { ok: false, error: `Must be at most ${max}` }
     if (r.ok && typeof r.value === 'number' && above != null && !(r.value > Number(above))) return { ok: false, error: `Must be more than ${above}` }
     return r.error === 'empty' ? { ok: false, error: 'Enter a number or an expression' } : r
   }

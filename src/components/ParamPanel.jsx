@@ -25,7 +25,7 @@ const TIPS = {
   Cms: 'Suspension compliance — displacement per newton.',
   Sd: 'Effective radiating piston area.',
   Le: 'Voice-coil inductance at 1 kHz.',
-  LeExp: 'Semi-inductance exponent: 1 = pure inductor, ~0.6–0.7 with shorting rings.',
+  LeExp: 'Semi-inductance exponent n in Le·(jω)ⁿ, from 0.3 to 1: 1 = a plain inductor; lower makes the impedance rise more slowly with frequency, ~0.6–0.7 with shorting rings.',
   L2: 'LR-2 semi-inductance, as in a Klippel report: L2 shunted by R2, in series after Le. 0 = off.',
   R2: 'LR-2 semi-inductance: the resistance across L2 — the eddy-current loss. 0 = off.',
   Xmax: 'Linear excursion limit (one-way).',
@@ -138,7 +138,7 @@ function LockIcon({ closed }) {
   )
 }
 
-function NumField({ id, field, value, unit, label, step, min, above, onCommit }) {
+function NumField({ id, field, value, unit, label, step, min, max, above, onCommit }) {
   const { updateParams } = useEdit()
   const mixed = isMixed(useContext(Group), field)
   return (
@@ -149,6 +149,7 @@ function NumField({ id, field, value, unit, label, step, min, above, onCommit })
         placeholder={mixed ? MIXED : undefined}
         step={step}
         min={min}
+        max={max}
         above={above}
         onCommit={(v) => (onCommit ? onCommit(v) : updateParams(id, { [field]: v }))}
       />
@@ -407,7 +408,7 @@ function DriverForm({ node }) {
         {ts('Re', 'Ω')}
         {ts('Qes', '', '0.01')}
         <NumField id={id} field="Le" value={p.Le} unit="mH" step="0.1" min="0" />
-        <NumField id={id} field="LeExp" value={p.LeExp} label="Le exp." step="0.05" min="0.3" />
+        <NumField id={id} field="LeExp" value={p.LeExp} label="Le exp." step="0.05" min="0.3" max="1" />
         <NumField id={id} field="L2" value={p.L2} unit="mH" step="0.1" min="0" />
         <NumField id={id} field="R2" value={p.R2} unit="Ω" step="0.1" min="0" />
       </div>
