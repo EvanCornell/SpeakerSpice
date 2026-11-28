@@ -2,8 +2,7 @@ import { toPng } from 'html-to-image'
 import { workspaceToEntries, workspaceFilename } from '../workspace'
 import { createZip } from './zip'
 import { prepareProject } from '../engine/pipeline'
-import { compileProject } from '../spice/compile'
-import { netlistToSvg } from '../spice/schematic'
+import { circuitToSvg } from '../spice/schematic'
 import { displayName } from '../nodeNames'
 
 function download(filename, content, mime) {
@@ -23,9 +22,7 @@ export function exportProjectJSON(proj) {
 export async function exportCircuitSVG(proj) {
   const [lib, skin] = await Promise.all([import('netlistsvg'), import('netlistsvg/lib/analog.svg?raw')])
   const { project } = prepareProject(proj)
-  const sweep = (project.analyses || []).find((a) => a.type === 'ac') || { fmin: 10, fmax: 1000, npts: 512 }
-  const { netlist } = compileProject(project, sweep)
-  const svg = await netlistToSvg(netlist, { render: lib.render || lib.default.render, skin: skin.default })
+  const svg = await circuitToSvg(project, { render: lib.render || lib.default.render, skin: skin.default })
   download(`${proj.name || 'speakerspice-project'} circuit.svg`, svg, 'image/svg+xml')
 }
 
